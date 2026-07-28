@@ -1,6 +1,6 @@
 """
-ROE DuPont Interactivo — Funcionalidades 1 y 2
-Cálculo de ratios financieros y visualización 3D del prisma ROE.
+ROE DuPont Interactivo — Funcionalidades 1, 2 y 3
+Cálculo DuPont, prisma 3D y estados financieros simplificados.
 """
 
 import streamlit as st
@@ -246,6 +246,144 @@ def crear_prisma_roe(
     return fig
 
 
+def crear_estado_resultados(ventas: float, utilidad_neta: float, gastos: float) -> go.Figure:
+    """
+    Estado de Resultados según el modelo de referencia.
+
+    Diseño horizontal en dos filas:
+    - Fila superior: barra completa de Ventas
+    - Fila inferior: Utilidad Neta (izquierda) + Gasto (derecha),
+      con el mismo ancho total que Ventas
+      → Ventas = Utilidad Neta + Gasto
+    """
+    filas = ["Utilidad + Gasto", "Ventas"]
+
+    fig = go.Figure()
+
+    # Fila superior: Ventas ocupa todo el ancho
+    fig.add_trace(
+        go.Bar(
+            name="Ventas",
+            y=filas,
+            x=[0, ventas],
+            orientation="h",
+            marker_color="#2E86AB",
+            text=["", f"Ventas<br>${ventas:,.0f}"],
+            textposition="inside",
+            insidetextanchor="middle",
+            hovertemplate="Ventas: $%{x:,.0f}<extra></extra>",
+        )
+    )
+
+    # Fila inferior: Utilidad Neta a la izquierda + Gasto a la derecha
+    fig.add_trace(
+        go.Bar(
+            name="Utilidad Neta",
+            y=filas,
+            x=[utilidad_neta, 0],
+            orientation="h",
+            marker_color="#27AE60",
+            text=[f"Utilidad Neta<br>${utilidad_neta:,.0f}", ""],
+            textposition="inside",
+            insidetextanchor="middle",
+            hovertemplate="Utilidad Neta: $%{x:,.0f}<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="Gasto",
+            y=filas,
+            x=[gastos, 0],
+            orientation="h",
+            marker_color="#E67E22",
+            text=[f"Gasto<br>${gastos:,.0f}", ""],
+            textposition="inside",
+            insidetextanchor="middle",
+            hovertemplate="Gasto: $%{x:,.0f}<extra></extra>",
+        )
+    )
+
+    fig.update_layout(
+        barmode="stack",
+        title="Ventas = Utilidad Neta + Gasto",
+        xaxis_title="Monto ($)",
+        xaxis_tickprefix="$",
+        xaxis_tickformat=",",
+        xaxis=dict(range=[0, max(ventas, utilidad_neta + gastos) * 1.05]),
+        yaxis=dict(title="", categoryorder="array", categoryarray=filas),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        margin=dict(l=20, r=20, t=80, b=40),
+        height=420,
+        bargap=0.25,
+    )
+    return fig
+
+
+def crear_balance_general(
+    activos: float,
+    deuda: float,
+    patrimonio: float,
+) -> go.Figure:
+    """
+    Balance General simplificado (gráfico apilado).
+
+    - Columna Activos: barra única
+    - Columna Financiamiento: Deuda + Patrimonio apilados
+      → ilustra Activos = Deuda + Patrimonio
+    """
+    categorias = ["Activos", "Deuda + Patrimonio"]
+
+    fig = go.Figure()
+
+    fig.add_trace(
+        go.Bar(
+            name="Activos",
+            x=categorias,
+            y=[activos, 0],
+            marker_color="#2E86AB",
+            texttemplate=["$%{y:,.0f}", ""],
+            textposition="outside",
+            hovertemplate="Activos: $%{y:,.0f}<extra></extra>",
+        )
+    )
+
+    fig.add_trace(
+        go.Bar(
+            name="Deuda",
+            x=categorias,
+            y=[0, deuda],
+            marker_color="#C0392B",
+            text=["", f"${deuda:,.0f}"],
+            textposition="inside",
+            hovertemplate="Deuda: $%{y:,.0f}<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Bar(
+            name="Patrimonio",
+            x=categorias,
+            y=[0, patrimonio],
+            marker_color="#8E44AD",
+            text=["", f"${patrimonio:,.0f}"],
+            textposition="inside",
+            hovertemplate="Patrimonio: $%{y:,.0f}<extra></extra>",
+        )
+    )
+
+    fig.update_layout(
+        barmode="stack",
+        title="Activos = Deuda + Patrimonio",
+        yaxis_title="Monto ($)",
+        yaxis_tickprefix="$",
+        yaxis_tickformat=",",
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0),
+        margin=dict(l=20, r=20, t=80, b=20),
+        height=420,
+        bargap=0.35,
+    )
+    return fig
+
+
 # ---------------------------------------------------------------------------
 # Entrada de variables (sliders)
 # ---------------------------------------------------------------------------
@@ -432,3 +570,61 @@ with col_valores:
     st.caption(
         f"= {margen_neto:.4f} × {rotacion:.4f} × {apalancamiento:.4f}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Funcionalidad 3: Estados Financieros Simplificados
+# ---------------------------------------------------------------------------
+st.divider()
+st.subheader("Funcionalidad 3: Estados Financieros Simplificados")
+
+with st.expander("Cómo se construyen estos estados"):
+    st.markdown(
+        """
+        Ambos gráficos se derivan de los mismos *sliders* de la Funcionalidad 1:
+
+        **Estado de Resultados**
+        - **Ventas** y **Utilidad Neta** vienen de los inputs.
+        - **Gasto** = Ventas − Utilidad Neta  
+          (identidad: Ventas = Utilidad Neta + Gasto).
+
+        **Balance General**
+        - **Activos** y **Patrimonio** vienen de los inputs (promedios del período).
+        - **Deuda** = Activos − Patrimonio  
+          (ecuación contable: Activos = Deuda + Patrimonio).
+        """
+    )
+
+# Identidades contables simplificadas a partir de los inputs
+gastos = max(ventas - utilidad_neta, 0.0)
+deuda = max(activos_promedio - patrimonio_promedio, 0.0)
+
+col_er, col_bg = st.columns(2, gap="large")
+
+with col_er:
+    st.markdown("#### Estado de Resultados")
+    fig_er = crear_estado_resultados(ventas, utilidad_neta, gastos)
+    st.plotly_chart(fig_er, use_container_width=True)
+    st.caption(
+        f"Gasto = Ventas − Utilidad Neta = "
+        f"${ventas:,.0f} − ${utilidad_neta:,.0f} = **${gastos:,.0f}**"
+    )
+    if utilidad_neta > ventas:
+        st.warning(
+            "La utilidad supera a las ventas: el desglose Utilidad Neta + Gasto "
+            "no puede igualar Ventas con valores no negativos."
+        )
+
+with col_bg:
+    st.markdown("#### Balance General")
+    fig_bg = crear_balance_general(activos_promedio, deuda, patrimonio_promedio)
+    st.plotly_chart(fig_bg, use_container_width=True)
+    st.caption(
+        f"Deuda = Activos − Patrimonio = "
+        f"${activos_promedio:,.0f} − ${patrimonio_promedio:,.0f} = **${deuda:,.0f}**"
+    )
+    if patrimonio_promedio > activos_promedio:
+        st.warning(
+            "El patrimonio supera a los activos: la columna Deuda + Patrimonio "
+            "no puede igualar Activos con deuda no negativa."
+        )
