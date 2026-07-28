@@ -1,0 +1,17 @@
+# Entorno virtual
+.venv/
+
+# Bytecode de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Streamlit
+.streamlit/secrets.toml
+
+# IDE y sistema operativo
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store
