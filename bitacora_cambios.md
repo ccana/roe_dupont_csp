@@ -52,12 +52,16 @@ Formato: **fecha** · **cambio** · **aprendizaje**.
 
 ---
 
-## Documentación y cierre
+## Documentación y mantenimiento
 
 | Fecha | Descripción del cambio | Aprendizaje asociado |
 |-------|------------------------|----------------------|
 | 2026-07-28 | Creación de `bitacora_cambios.md` en rama `documentacion-limpieza`. | Documentar cambios y aprendizajes al cerrar cada sprint facilita la incorporación de nuevos miembros y deja trazabilidad de decisiones de diseño. |
 | 2026-07-28 | Limpieza del repositorio: eliminación de `__pycache__/`, carpeta `imagenes/` (referencias de diseño no usadas por la app) y creación de `.gitignore`. | El proyecto tiene un único archivo Python (`app.py`); no hay módulos locales ni imports entre ficheros `.py`. Las imágenes de referencia no se cargan en tiempo de ejecución. |
+| 2026-07-28 | Aclaración pedagógica: `.gitignore` excluye `.venv/`, pero el entorno virtual **sigue siendo la forma correcta** de trabajar en local. | Versionar `.venv` es una mala práctica (peso, dependencias del SO). Lo que se versiona es `requirements.txt`; cada persona regenera su `.venv` localmente. |
+| 2026-07-28 | Merge de documentación y limpieza hacia la línea principal de trabajo. | Separar *feature* → *documentación* → *merge* deja un historial claro: primero se entrega valor, después se limpia y documenta. |
+| 2026-07-28 | Creación de `README.md` completo en rama `read_me` (descripción, características, requisitos, instalación, uso, estructura, interpretación pedagógica, nota educativa). | El README es la puerta de entrada del repositorio: debe permitir a un visitante instalar y entender el proyecto sin leer la bitácora completa. La bitácora guarda el *cómo y por qué*; el README guarda el *qué y cómo empezar*. |
+| 2026-07-28 | Actualización de `bitacora_cambios.md` para reflejar README, `.venv` vs Git y estructura vigente. | Mantener la bitácora al día evita que el log quede desfasado respecto al repositorio visible. |
 
 ---
 
@@ -73,18 +77,27 @@ Formato: **fecha** · **cambio** · **aprendizaje**.
 
 5. **Diseño pedagógico:** Cada funcionalidad construye sobre la anterior (inputs → ratios → prisma → estados financieros) sin duplicar entradas de usuario.
 
+6. **`.venv` y Git:** Usar entorno virtual en local; no subirlo al repositorio. Declarar dependencias en `requirements.txt`.
+
+7. **Documentación en capas:** `README.md` (onboarding), `funcionalidades_proyecto.md` (alcance), `bitacora_cambios.md` (decisiones y aprendizajes).
+
 ---
 
 ## Estructura actual del proyecto
 
 ```
 roe_dupont/
-├── app.py                          # Aplicación principal (Funcionalidades 1, 2 y 3)
-├── bitacora_cambios.md             # Este archivo
+├── app.py                              # Aplicación principal (Funcionalidades 1, 2 y 3)
+├── README.md                           # Guía de instalación, uso e interpretación
+├── bitacora_cambios.md                 # Este archivo (log de cambios y aprendizajes)
+├── .gitignore                          # Exclusiones (.venv, caché, IDE)
 ├── documentos/
-│   ├── funcionalidades_proyecto.md # Especificación por sprint
-│   └── requirements.txt            # Dependencias autorizadas
-└── .gitignore                      # Exclusiones de entorno y caché
+│   ├── funcionalidades_proyecto.md     # Especificación por sprint
+│   └── requirements.txt                # Dependencias autorizadas
+└── .cursor/rules/
+    └── reglas-proyecto-roe-dupont.mdc  # Reglas del entorno de desarrollo
 ```
 
 **Ejecución:** `python -m streamlit run app.py` (con `.venv` activo).
+
+**Instalación de dependencias:** `pip install -r documentos/requirements.txt`
