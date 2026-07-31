@@ -62,6 +62,7 @@ Formato: **fecha** · **cambio** · **aprendizaje**.
 | 2026-07-28 | Merge de documentación y limpieza hacia la línea principal de trabajo. | Separar *feature* → *documentación* → *merge* deja un historial claro: primero se entrega valor, después se limpia y documenta. |
 | 2026-07-28 | Creación de `README.md` completo en rama `read_me` (descripción, características, requisitos, instalación, uso, estructura, interpretación pedagógica, nota educativa). | El README es la puerta de entrada del repositorio: debe permitir a un visitante instalar y entender el proyecto sin leer la bitácora completa. La bitácora guarda el *cómo y por qué*; el README guarda el *qué y cómo empezar*. |
 | 2026-07-28 | Actualización de `bitacora_cambios.md` para reflejar README, `.venv` vs Git y estructura vigente. | Mantener la bitácora al día evita que el log quede desfasado respecto al repositorio visible. |
+| 2026-07-28 | Traslado de `requirements.txt` de `documentos/` a la raíz del proyecto (rama `fix/deploy-requirements`). | Streamlit Cloud busca dependencias en la raíz del repo; sin ese archivo, el despliegue falla con `ModuleNotFoundError: No module named 'plotly'`. `app.py` no importa rutas locales, por lo que el cambio no afecta la lógica de la aplicación. |
 
 ---
 
@@ -81,6 +82,8 @@ Formato: **fecha** · **cambio** · **aprendizaje**.
 
 7. **Documentación en capas:** `README.md` (onboarding), `funcionalidades_proyecto.md` (alcance), `bitacora_cambios.md` (decisiones y aprendizajes).
 
+8. **Despliegue en Streamlit Cloud:** `requirements.txt` debe estar en la raíz del repositorio, no en subcarpetas.
+
 ---
 
 ## Estructura actual del proyecto
@@ -88,16 +91,16 @@ Formato: **fecha** · **cambio** · **aprendizaje**.
 ```
 roe_dupont/
 ├── app.py                              # Aplicación principal (Funcionalidades 1, 2 y 3)
+├── requirements.txt                    # Dependencias autorizadas
 ├── README.md                           # Guía de instalación, uso e interpretación
 ├── bitacora_cambios.md                 # Este archivo (log de cambios y aprendizajes)
 ├── .gitignore                          # Exclusiones (.venv, caché, IDE)
 ├── documentos/
-│   ├── funcionalidades_proyecto.md     # Especificación por sprint
-│   └── requirements.txt                # Dependencias autorizadas
+│   └── funcionalidades_proyecto.md     # Especificación por sprint
 └── .cursor/rules/
     └── reglas-proyecto-roe-dupont.mdc  # Reglas del entorno de desarrollo
 ```
 
 **Ejecución:** `python -m streamlit run app.py` (con `.venv` activo).
 
-**Instalación de dependencias:** `pip install -r documentos/requirements.txt`
+**Instalación de dependencias:** `pip install -r requirements.txt`
