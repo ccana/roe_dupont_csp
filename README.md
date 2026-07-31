@@ -64,7 +64,7 @@ La aplicación conecta estas identidades con visualizaciones que facilitan la in
 | **Sistema operativo** | Windows, macOS o Linux |
 | **Librerías** | `streamlit`, `numpy`, `pandas`, `plotly` |
 
-Las dependencias están listadas en `documentos/requirements.txt`. No se utilizan librerías adicionales.
+Las dependencias están listadas en `requirements.txt` (raíz del proyecto). No se utilizan librerías adicionales.
 
 ---
 
@@ -102,7 +102,7 @@ source .venv/bin/activate
 ### 3. Instalar dependencias
 
 ```bash
-pip install -r documentos/requirements.txt
+pip install -r requirements.txt
 ```
 
 ### 4. Ejecutar la aplicación
@@ -114,6 +114,8 @@ python -m streamlit run app.py
 La app se abrirá en el navegador (por defecto en `http://localhost:8501`).
 
 > **Nota (Windows):** Si `streamlit run app.py` muestra *Acceso denegado*, use siempre `python -m streamlit run app.py`.
+
+> **Despliegue en Streamlit Cloud:** El archivo `requirements.txt` debe estar en la raíz del repositorio para que la plataforma instale `plotly` y el resto de dependencias automáticamente.
 
 ---
 
@@ -155,12 +157,12 @@ Con estos datos se obtiene, aproximadamente:
 ```text
 roe_dupont/
 ├── app.py                              # Aplicación principal (Streamlit)
+├── requirements.txt                    # Dependencias del proyecto
 ├── README.md                           # Este documento
 ├── bitacora_cambios.md                 # Registro de cambios y aprendizajes
 ├── .gitignore                          # Exclusiones (.venv, caché, etc.)
 ├── documentos/
-│   ├── funcionalidades_proyecto.md     # Especificación por sprints
-│   └── requirements.txt                # Dependencias del proyecto
+│   └── funcionalidades_proyecto.md     # Especificación por sprints
 └── .cursor/rules/
     └── reglas-proyecto-roe-dupont.mdc  # Reglas del entorno de desarrollo
 ```
@@ -168,7 +170,7 @@ roe_dupont/
 | Archivo | Rol |
 |---------|-----|
 | `app.py` | Único punto de entrada: cálculos, prisma 3D y estados financieros |
-| `documentos/requirements.txt` | Lista de paquetes para recrear el entorno |
+| `requirements.txt` | Lista de paquetes para recrear el entorno (local y Streamlit Cloud) |
 | `documentos/funcionalidades_proyecto.md` | Alcance de cada funcionalidad |
 | `bitacora_cambios.md` | Log de desarrollo y lecciones aprendidas |
 
